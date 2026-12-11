@@ -1,11 +1,44 @@
-# VoltRide website — powercharge.in
+# VoltRide Pool — powercharge.in
 
-Next.js App Router / React / TypeScript starter. Requires Node.js 22 LTS and npm.
+Website and passenger web app for pooled electric cabs from Kondapur societies to HITEC City.
+
+- `/` website with the early-access sign-up form
+- `/app/` passenger web app: OTP sign-in, book a seat, trips with boarding code, passes bought by UPI, cancel, history. Installable to the home screen.
+- `/admin/` admin: departures and rider lists, pass approvals by UTR, add departures, sign-ups with CSV download
+- `/privacy/` and `/terms/` drafts for legal review
+
+Built with Next.js (static export) and Supabase. Hosted on Vercel.
+
+## Run it locally
+
+Needs Node.js 22.
 
 ```sh
 npm install
 npm run dev
 ```
-Open http://localhost:3000. For production verification run `npm run build` then `npm start`.
 
-This is a frontend pre-launch preview: proposed route, fare and timings, booking review and locally saved commute preferences. No real bookings, customer data submission, payments, authentication or live seat inventory. Do not advertise operational service before approvals. Next steps: NestJS API, PostgreSQL, Firebase Auth/FCM, Razorpay, Maps, deployment and DNS. No secrets required for this version. No DNS changes made. Dependencies and browser/build testing must be performed locally; this archive is source code, not a deployed website.
+Open http://localhost:3000. With no Supabase keys in `.env.local`, it runs in **demo mode**: data stays in your browser and the sign-in code is 123456.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `app/` | Pages: website, `app/` (riders), `admin/`, `privacy/`, `terms/` |
+| `components/` | Screens and shared pieces |
+| `lib/api.ts` | What the site needs from the backend |
+| `lib/supabaseApi.ts` | The live version, on Supabase |
+| `lib/demoApi.ts` | The demo version, in the browser |
+| `supabase/migrations/0001_init.sql` | Tables, security rules, booking functions |
+| `supabase/seed.sql` | Pilot routes and two weeks of departures |
+| `supabase/functions/send-sms/` | Sends sign-in codes through MSG91 |
+
+Deployment steps are in `HOW-TO-DEPLOY.md`.
+
+## Rules the database enforces
+
+- A seat is booked inside a locked transaction, so two riders can never take the last seat.
+- Booking closes 10 minutes before departure; free cancellation until 15 minutes before.
+- Each booking uses one ride from the rider's pass that expires soonest. Cancelling gives it back.
+- A UPI reference (UTR) can only be claimed once. Rides become usable only after an admin approves the payment.
+- Riders only ever see their own passes and bookings.

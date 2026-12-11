@@ -1,3 +1,113 @@
-'use client';
-import {useState} from 'react';
-export default function Home(){const [back,setBack]=useState(false);const [time,setTime]=useState('');const [date,setDate]=useState('');const [seats,setSeats]=useState(1);const [review,setReview]=useState(false);const [saved,setSaved]=useState(false);const times=back?['4:00 PM','5:15 PM','6:30 PM','7:45 PM']:['8:00 AM','9:15 AM','10:30 AM'];return <><header><a className="brand" href="#">ϟ VoltRide <small>powercharge.in</small></a><nav><a href="#routes">Routes</a><a href="#how">How it works</a><a href="#interest">Join pilot</a></nav></header><main><section className="hero"><div><span className="eyebrow">HYDERABAD / PROPOSED PILOT</span><h1>Your office commute.<br/><em>Reimagined.</em></h1><p>Scheduled shared electric rides from your community to your workplace. Reserved seats, predictable fares and no mandatory subscription.</p><a className="cta" href="#book">Explore rides →</a></div><div className="booking" id="book"><span className="eyebrow">BOOKING PREVIEW</span><h2>Find your ride</h2><div className="switch"><button className={!back?'active':''} onClick={()=>{setBack(false);setTime('');setReview(false)}}>To office</button><button className={back?'active':''} onClick={()=>{setBack(true);setTime('');setReview(false)}}>To home</button></div><label>Pickup<strong>{back?'T-Hub':'INDIS Viva City'}</strong></label><label>Drop-off<strong>{back?'INDIS Viva City':'T-Hub'}</strong></label><form onSubmit={e=>{e.preventDefault();setReview(true)}}><label>Travel date<input required type="date" value={date} onChange={e=>{setDate(e.target.value);setReview(false)}}/></label><label>Departure<select required value={time} onChange={e=>{setTime(e.target.value);setReview(false)}}><option value="">Select a time</option>{times.map(t=><option key={t}>{t}</option>)}</select></label><label>Passengers<select value={seats} onChange={e=>{setSeats(Number(e.target.value));setReview(false)}}>{[1,2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></label><button className="cta full">Preview ride · ₹{99*seats}</button></form>{review&&<div role="status" className="notice">{date} · {time} · {seats} seat(s) · ₹{99*seats}. Preview only. No booking or payment made.</div>}<small>Proposed weekday service. Availability not live.</small></div></section><section id="how"><span className="eyebrow">A SIMPLER COMMUTE</span><h2>Three steps to your workplace</h2><div className="cards">{[['01','Choose your route','Start from your residential community.'],['02','Reserve a seat','Select a scheduled departure and pay per ride when launched.'],['03','Ride electric','Meet your vehicle at the designated pickup point.']].map(([n,t,d])=><article key={n}><b>{n}</b><h3>{t}</h3><p>{d}</p></article>)}</div></section><section id="routes"><span className="eyebrow">OUR FIRST ROUTE</span><h2>INDIS Viva City ↔ T-Hub</h2><div className="route"><div><h3>Morning</h3><p>8 AM – 12 noon</p></div><div><h3>Evening</h3><p>4 PM – 9 PM</p></div><div><h3>₹99 / ride</h3><p>Proposed fare · 6 passenger seats</p></div></div></section><section id="interest"><h2>Interested in the pilot?</h2><p>Save your preferred commute locally in this preview. Nothing is submitted to a server.</p><form className="interest" onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);try{localStorage.setItem('voltride-interest',JSON.stringify({morning:data.get('morning'),evening:data.get('evening')}));setSaved(true)}catch{setSaved(false);alert('Local storage unavailable.')}}}><label>Preferred morning departure<select name="morning">{['8:00 AM','9:15 AM','10:30 AM'].map(t=><option key={t}>{t}</option>)}</select></label><label>Preferred return departure<select name="evening">{['4:00 PM','5:15 PM','6:30 PM','7:45 PM'].map(t=><option key={t}>{t}</option>)}</select></label><button className="cta">Save preferences locally</button></form>{saved&&<p role="status">Preferences saved on this browser only.</p>}</section></main><footer><strong>ϟ VoltRide</strong><p>powercharge.in · Hyderabad</p><small>Pre-launch concept. Service subject to regulatory clearance and operational readiness.</small></footer></>}
+import './site.css';
+import { Logo } from '@/components/Logo';
+import { EarlyAccessForm } from '@/components/EarlyAccessForm';
+import { SiteFooter } from '@/components/SiteFooter';
+import { SUPPORT_EMAIL } from '@/lib/config';
+
+export default function Home() {
+  return (
+    <>
+      <header className="site-header">
+        <div className="wrap">
+          <Logo href="#top" />
+          <nav className="site-nav" aria-label="Main">
+            <a href="#how">How it works</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#societies">For societies</a>
+            <a href="/app/">Sign in</a>
+            <a href="#join" className="btn">Join early access</a>
+          </nav>
+        </div>
+      </header>
+
+      <main id="top">
+        <section className="wrap hero">
+          <div className="hero-text">
+            <p className="eyebrow">Pooled electric cabs · Kondapur to HITEC City</p>
+            <h1>Your seat to HITEC City, booked before you leave home.</h1>
+            <p className="lead">Book a seat in a 7-seat AC electric cab from your society gate to Mindspace, Raidurg and HITEC City. Fixed departures, live tracking, from ₹99 a seat.</p>
+            <div className="row">
+              <a className="btn" href="#join">Join the founding riders</a>
+              <a className="btn secondary" href="#how">See how it works</a>
+            </div>
+            <p className="muted" style={{ fontSize: 14 }}>Launching soon for selected Kondapur societies. No payment to join the list.</p>
+          </div>
+          <div className="hero-card-wrap" aria-hidden="true">
+            <div className="card hero-card">
+              <p className="muted" style={{ fontSize: 13 }}>Next departure</p>
+              <p style={{ fontSize: 34, fontWeight: 800 }}>9:00</p>
+              <p style={{ fontWeight: 600 }}>Gate 2 → Mindspace · 25 min</p>
+              <div className="seat-bar"><span className="on" /><span className="on" /><span className="on" /><span className="on" /><span /><span /></div>
+              <p style={{ fontSize: 13, color: 'var(--amber)' }}>2 seats left</p>
+              <div className="btn">Book seat · ₹99</div>
+            </div>
+          </div>
+        </section>
+
+        <div className="band" id="how">
+          <section className="wrap section">
+            <h2>How it works</h2>
+            <div className="grid">
+              <div className="card step"><p className="num">1</p><h3>Pick a departure</h3><p>Choose your pickup gate, office drop and a fixed time. See seats left before you book.</p></div>
+              <div className="card step"><p className="num">2</p><h3>Use a pass or ride pack</h3><p>Pay by UPI once, then book seats in seconds. Ride packs for hybrid weeks, monthly passes for daily riders.</p></div>
+              <div className="card step"><p className="num">3</p><h3>Board at your gate</h3><p>Show your 4-digit boarding code to the driver and ride with up to 5 neighbours.</p></div>
+            </div>
+          </section>
+        </div>
+
+        <section className="wrap section split">
+          <div>
+            <h2 style={{ marginBottom: 12 }}>Safe by design</h2>
+            <p className="lead" style={{ fontSize: 17 }}>Every ride is tracked from your gate to your office.</p>
+          </div>
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+            <div className="card feature"><h3>Verified drivers</h3><p>Salaried, police-verified and trained on your route.</p></div>
+            <div className="card feature"><h3>Share your trip</h3><p>Send your ride details to family in one tap.</p></div>
+            <div className="card feature"><h3>Boarding codes</h3><p>Only riders with a booked seat get in.</p></div>
+            <div className="card feature"><h3>Help on every ride</h3><p>Call our team or emergency services from the app.</p></div>
+          </div>
+        </section>
+
+        <div className="band" id="pricing">
+          <section className="wrap section">
+            <div>
+              <h2 style={{ marginBottom: 8 }}>Simple pricing</h2>
+              <p className="lead" style={{ fontSize: 17 }}>Launch prices, including GST. Founding riders get a discount on their first month.</p>
+            </div>
+            <div className="grid">
+              <div className="card price"><h3>Single seat</h3><p className="amount">₹99</p><p className="muted">One way, any departure. Valid 30 days.</p></div>
+              <div className="card price"><h3>10-ride pack</h3><p className="amount">₹890</p><p className="muted">₹89 a ride, valid 60 days. Made for hybrid weeks.</p></div>
+              <div className="card price best"><h3>Monthly pass</h3><p className="amount">₹3,500</p><p className="muted">Up to 44 rides, about ₹80 a ride. Best for daily office-goers.</p></div>
+            </div>
+          </section>
+        </div>
+
+        <section className="wrap section" id="societies">
+          <div className="audience">
+            <div className="dark">
+              <h2>For residents&apos; associations</h2>
+              <p>Give residents a cleaner commute at no cost to the society. We only need a pickup point at your gate and permission to share a notice.</p>
+              <a href={`mailto:${SUPPORT_EMAIL}?subject=VoltRide for our society`} style={{ fontWeight: 600 }}>Talk to us about your society</a>
+            </div>
+            <div className="card">
+              <h2>For companies</h2>
+              <p style={{ color: 'var(--ink-2)' }}>Electric employee transport from where your teams live. Fixed monthly contracts and an emissions report for your sustainability goals.</p>
+              <a href={`mailto:${SUPPORT_EMAIL}?subject=VoltRide for our employees`} style={{ fontWeight: 600 }}>Ask for a proposal</a>
+            </div>
+          </div>
+        </section>
+
+        <div className="join" id="join">
+          <section className="wrap section">
+            <div className="join-text">
+              <h2>Join the founding riders</h2>
+              <p>Tell us where you live and work. We will open routes where enough neighbours sign up, and founding riders get first seats and a launch discount.</p>
+            </div>
+            <EarlyAccessForm />
+          </section>
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
